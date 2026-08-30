@@ -5,7 +5,7 @@ class_name SpawnPoint
 @export var floor_manager_path: NodePath        # arraste o FloorManager aqui
 
 @export var spawn_floor_logical: int = -1        # 0, 1, -1...
-@export var spawn_cell: Vector2i = Vector2i(20, 12)
+@export var spawn_cell: Vector2i = Vector2i(15, 9)
 
 @export var tile_size: int = 32                 # igual ao do Player
 

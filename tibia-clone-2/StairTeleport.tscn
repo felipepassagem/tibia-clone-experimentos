@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3 uid="uid://dhgwxr84jwyda"]
+
+[ext_resource type="Script" uid="uid://d02morx8eb4pn" path="res://StairTeleport.gd" id="1_te511"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_te511"]
+size = Vector2(32, 32)
+
+[node name="StairTeleport" type="Node2D"]
+script = ExtResource("1_te511")
+
+[node name="Area2D" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+light_mask = 102169
+visibility_layer = 102169
+shape = SubResource("RectangleShape2D_te511")
+debug_color = Color(0.145098, 0, 0.0470588, 0.964706)
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]

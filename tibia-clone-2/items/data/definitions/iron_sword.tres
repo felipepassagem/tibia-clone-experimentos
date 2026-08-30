@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3 uid="uid://bi0frc75p2348"]
+
+[ext_resource type="Script" uid="uid://daj27scbbk8x" path="res://items/data/item_data.gd" id="1_8wvm4"]
+[ext_resource type="Texture2D" uid="uid://clccv2m6osp7a" path="res://assets/equipments/otps_equipment_01_transparent.png" id="2_a8rr4"]
+
+[resource]
+script = ExtResource("1_8wvm4")
+id = 1001
+key = &"iron_sword"
+display_name = "Iron Sword"
+texture = ExtResource("2_a8rr4")
+texture_region = Rect2i(0, 32, 32, 32)
+weight = 35.0
+stackable = false
+max_stack = 1
+metadata/_custom_type_script = "uid://daj27scbbk8x"
