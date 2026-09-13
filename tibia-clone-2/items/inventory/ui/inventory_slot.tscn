@@ -1,0 +1,28 @@
+[gd_scene load_steps=3 format=3 uid="uid://dl1m2r1flq6du"]
+
+[ext_resource type="Script" uid="uid://bhcqa2klkehhr" path="res://items/inventory/ui/inventory_slot.gd" id="1_c0hm5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w15ao"]
+bg_color = Color(0.796078, 0.0862745, 0.145098, 0.164706)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.0705882, 0.8, 0.8, 1)
+
+[node name="InventorySlot" type="PanelContainer"]
+custom_minimum_size = Vector2(40, 40)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1560.0
+offset_bottom = -712.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_w15ao")
+script = ExtResource("1_c0hm5")
+
+[node name="ItemIcon" type="TextureRect" parent="."]
+layout_mode = 2

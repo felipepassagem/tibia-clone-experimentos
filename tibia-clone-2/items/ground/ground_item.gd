@@ -11,10 +11,6 @@ var item: ItemInstance
 @onready var sprite: Sprite2D = $Sprite2D
 
 
-func _ready() -> void:
-	setup_visual()
-	update_render_order()
-	update_visual_position()
 
 
 # ============================================================
@@ -74,11 +70,19 @@ func update_visual_position() -> void:
 	)
 
 	var cell_global_position: Vector2 = (
-		ground_layer.to_global(
-			cell_local_position
-		)
+		ground_layer.to_global(cell_local_position)
 	)
 
-	# GroundItem possui uma posição falsa para o painter order.
-	# O Sprite2D permanece na posição real do SQM.
+	# O GroundItem usa uma posição falsa para painter order.
+	# Sprite e área de clique precisam permanecer visualmente
+	# no centro real do SQM.
 	sprite.global_position = cell_global_position
+	
+func _ready() -> void:
+	setup_visual()
+	update_render_order()
+	update_visual_position()
+
+
+func _process(_delta: float) -> void:
+	pass

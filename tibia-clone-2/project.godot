@@ -15,14 +15,11 @@ run/main_scene="uid://bojh2wgayao5r"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="res://icon.svg"
 
-[autoload]
-
-Map3D="*res://Map3D.gd"
-
 [display]
 
-window/size/viewport_width=500
-window/size/viewport_height=500
+window/size/viewport_width=1600
+window/size/viewport_height=752
+window/stretch/mode="canvas_items"
 
 [input]
 

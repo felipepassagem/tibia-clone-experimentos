@@ -112,12 +112,12 @@ func _physics_process(_delta: float) -> void:
 
 	var visual_offset_left: bool = false
 
-	var floor: Node = (
+	var floor_node: Node = (
 		player.ground_layer.get_parent()
 	)
 
-	if floor != null:
-		var structures := floor.get_node_or_null(
+	if floor_node != null:
+		var structures := floor_node.get_node_or_null(
 			"Renderables/Structures"
 		) as TileMapLayer
 

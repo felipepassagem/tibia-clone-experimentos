@@ -35,3 +35,77 @@ static func cell_for_tm_world(tm: Node, world_pos: Vector2) -> Vector2i:
 	var tm2d := tm as Node2D
 	var local_pos := tm2d.to_local(world_pos)
 	return tm.local_to_map(local_pos)
+
+# ============================================================
+# LOOK
+# ============================================================
+
+static func get_look_name(
+	tm: Node,
+	cell: Vector2i
+) -> String:
+	var tile_data: TileData = _get_tile_data(
+		tm,
+		cell
+	)
+
+	if tile_data == null:
+		return ""
+
+	return str(
+		tile_data.get_custom_data("look_name")
+	)
+
+
+static func get_look_description(
+	tm: Node,
+	cell: Vector2i
+) -> String:
+	var tile_data: TileData = _get_tile_data(
+		tm,
+		cell
+	)
+
+	if tile_data == null:
+		return ""
+
+	return str(
+		tile_data.get_custom_data("look_description")
+	)
+
+
+# ============================================================
+# TILE DATA
+# ============================================================
+
+static func _get_tile_data(
+	tm: Node,
+	cell: Vector2i
+) -> TileData:
+	if tm is TileMap:
+		return (
+			tm as TileMap
+		).get_cell_tile_data(0, cell)
+
+	if tm is TileMapLayer:
+		return (
+			tm as TileMapLayer
+		).get_cell_tile_data(cell)
+
+	return null
+	
+static func blocks_item_drop(
+	tm: Node,
+	cell: Vector2i
+) -> bool:
+	var tile_data: TileData = _get_tile_data(
+		tm,
+		cell
+	)
+
+	if tile_data == null:
+		return false
+
+	return tile_data.get_custom_data(
+		"blocks_item_drop"
+	) == true

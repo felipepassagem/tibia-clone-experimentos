@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://dhgwxr84jwyda"]
 
-[ext_resource type="Script" uid="uid://d02morx8eb4pn" path="res://StairTeleport.gd" id="1_te511"]
+[ext_resource type="Script" uid="uid://d02morx8eb4pn" path="res://world/stairs/stair_teleport.gd" id="1_te511"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_te511"]
 size = Vector2(32, 32)

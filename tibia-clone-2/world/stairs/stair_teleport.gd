@@ -21,7 +21,7 @@ func _ready() -> void:
 	z_as_relative = false
 	setup_collision_layer()
 	create_debug_marker()
-	print("[STAIR READY] path=", get_path(), " name=", name, " floor=", floor, " pos=", global_position)
+	#print("[STAIR READY] path=", get_path(), " name=", name, " floor=", floor, " pos=", global_position)
 
 
 func create_debug_marker() -> void:
@@ -50,7 +50,7 @@ func setup_collision_layer() -> void:
 	area.collision_mask = 1 << (physics_layer - 1)
 	#area.collision_mask = 0xFFFFFFFF
 
-	print("[STAIR MASK] floor=", floor, " physics_layer=", physics_layer)
+	#print("[STAIR MASK] floor=", floor, " physics_layer=", physics_layer)
 
 
 func _on_area_2d_body_entered(body: Node2D) -> void:
@@ -61,9 +61,9 @@ func _on_area_2d_body_entered(body: Node2D) -> void:
 	if body_floor == null:
 		return
 
-	if body_floor != floor:
-		print("[STAIR] ignorada. body_floor=", body_floor, " stair_floor=", floor)
-		return
+	#if body_floor != floor:
+		#print("[STAIR] ignorada. body_floor=", body_floor, " stair_floor=", floor)
+		#return
 
 	can_trigger = false
 
@@ -88,7 +88,7 @@ func _on_area_2d_body_entered(body: Node2D) -> void:
 	else:
 		body.set("current_floor", body_floor + floor_delta)
 
-	print("[STAIR] entidade=", body.name, " floor_delta=", floor_delta, " target_cell=", target_cell)
+	#print("[STAIR] entidade=", body.name, " floor_delta=", floor_delta, " target_cell=", target_cell)
 
 	await get_tree().create_timer(0.2).timeout
 	can_trigger = true

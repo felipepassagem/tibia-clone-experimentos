@@ -1,17 +1,16 @@
 extends CharacterBody2D
 
-@export var anim_path: NodePath
+#@export var anim_path: NodePath
 @export var player_visual_path: NodePath
 @export var remote_to_visual_path: NodePath
 @export var floor_manager_path: NodePath
 
-@onready var anim: AnimatedSprite2D = get_node_or_null(anim_path) as AnimatedSprite2D
 @onready var movement: Node = find_child("Movement", true, false)
 @onready var player_visual: Node2D = get_node_or_null(player_visual_path) as Node2D
 @onready var remote_to_visual: RemoteTransform2D = get_node_or_null(remote_to_visual_path) as RemoteTransform2D
 @onready var floor_manager: FloorManager = get_node_or_null(floor_manager_path)
 @onready var occlusion_controller: OcclusionController = get_node_or_null("OcclusionController") as OcclusionController
-
+@onready var player_animation: PlayerAnimation = (get_node_or_null("PlayerAnimation") as PlayerAnimation)
 const TILE_SIZE := 32
 const DIAG_FACTOR := 0.5
 
@@ -32,37 +31,92 @@ var is_facing_up := false
 var is_facing_down := false
 var is_facing_left := false
 var is_facing_right := false
-#TESTE PAREDES#TESTE PAREDES#TESTE PAREDES#TESTE PAREDES
-#@export var walls_layer: TileMapLayer #TESTE PAREDES
-#@export var base_z := 100000
-#@export var map_offset := 10000
-#TESTE PAREDES#TESTE PAREDES#TESTE PAREDES#TESTE PAREDES#TESTE PAREDES#TESTE PAREDES#TESTE PAREDES#TESTE PAREDES#TESTE PAREDES
-# =========================
-# READY
-# =========================
+var inventory: Inventory
+
+
+#const IRON_SWORD_DATA: ItemData = preload(
+	#"res://items/data/definitions/iron_sword.tres"
+#)
+
+
+
+
 func _ready() -> void:
+	# ========================================================
+	# INVENTÁRIO
+	# ========================================================
+
+	inventory = Inventory.new()
+
+
+	# ========================================================
+	# SISTEMAS DO PLAYER
+	# ========================================================
+
 	update_ground_layer()
+
 	if movement != null and movement.has_method("set_player"):
 		movement.set_player(self)
 
 	if occlusion_controller != null:
 		occlusion_controller.set_player(self)
 
-	_ensure_anim_ref()
-	_anim_play_idle(last_dir)
 
-	global_position = global_position.snapped(Vector2(TILE_SIZE, TILE_SIZE))
+
+	# ========================================================
+# ANIMAÇÃO
+# ========================================================
+	print(
+	"[PLAYER] PlayerAnimation: ",
+	player_animation
+	)
+
+	print(
+		"[PLAYER] PlayerVisual: ",
+		player_visual
+	)
+	if player_animation != null:
+		player_animation.setup(
+			player_visual
+		)
+
+	# ========================================================
+	# POSIÇÃO
+	# ========================================================
+
+	global_position = global_position.snapped(
+		Vector2(TILE_SIZE, TILE_SIZE)
+	)
+
 	target_position = global_position
 
+
+	# ========================================================
+	# FLOOR
+	# ========================================================
+
 	if floor_manager == null:
-		#print("[PLAYER] ERRO: FloorManager NULL")
 		return
 
 	floor_manager.refresh_floors()
+
 	_sync_floor_from_z()
 
-	floor_manager.ensure_visual_on_current_floor(self, player_visual, remote_to_visual)
-	floor_manager.apply_collision_for_floor(self, current_floor)
+	floor_manager.ensure_visual_on_current_floor(
+		self,
+		player_visual,
+		remote_to_visual
+	)
+
+	floor_manager.apply_collision_for_floor(
+		self,
+		current_floor
+	)
+
+
+	# ========================================================
+	# OCCLUSION
+	# ========================================================
 
 	update_floors_by_occlusion()
 
@@ -84,17 +138,14 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta):
-	var local_pos = ground_layer.to_local(global_position)
-	var cell = ground_layer.local_to_map(local_pos)
-	var ground = has_ground(cell)
 	if Input.is_action_just_pressed("ui_accept"):
 		print("PLAYER global: ", global_position)
 		print("PLAYER VISUAL local: ", player_visual.position)
 		print("PLAYER VISUAL global: ", player_visual.global_position)
 		print("PLAYER SORT local: ", player_visual.get_parent().position)
 		print("PLAYER SORT global: ", player_visual.get_parent().global_position)
-		print("ANIM local: ", anim.position)
-		print("ANIM global: ", anim.global_position)
+		#print("ANIM local: ", anim.position)
+		#print("ANIM global: ", anim.global_position)
 	#print("andar:", current_floor, 
 	#  " cell:", cell, 
 	 # " ground_layer:", ground_layer.name)
@@ -127,18 +178,22 @@ func can_walk(cell: Vector2i) -> bool:
 # INPUT
 # =========================
 func _input(event: InputEvent) -> void:
+	# ========================================================
+	# TECLADO
+	# ========================================================
+
 	if event is InputEventKey and event.pressed:
 		match event.keycode:
 			KEY_P:
 				debug_position()
+
 			KEY_PAGEUP:
 				change_floor(1)
+
 			KEY_PAGEDOWN:
 				change_floor(-1)
-			KEY_T:
-				debug_tile_under_player()
-			#KEY_K:
-				#debug_sqm_position()
+
+
 
 
 # =========================
@@ -172,69 +227,48 @@ func _dir8_to_cardinal(dir: Vector2) -> Vector2:
 func on_step_finished() -> void:
 	update_floors_by_occlusion()
 
-
 # =========================
 # ANIMATION / FACING
 # =========================
+
 func set_facing(dir: Vector2) -> void:
-	is_facing_up = false
-	is_facing_down = false
-	is_facing_left = false
-	is_facing_right = false
-
-	last_dir = dir
-
-	match dir:
-		Vector2.UP: is_facing_up = true
-		Vector2.DOWN: is_facing_down = true
-		Vector2.LEFT: is_facing_left = true
-		Vector2.RIGHT: is_facing_right = true
-
-
-func rotate_in_place(dir: Vector2):
-	if dir == last_dir:
+	if player_animation == null:
 		return
 
-	set_facing(dir)
-	_anim_play_idle(dir)
+	player_animation.set_facing(dir)
 
 
-func _ensure_anim_ref() -> void:
-	if anim != null and is_instance_valid(anim):
+func rotate_in_place(dir: Vector2) -> void:
+	if player_animation == null:
 		return
 
-	if player_visual != null:
-		anim = player_visual.get_node_or_null("Anim") as AnimatedSprite2D
+	player_animation.rotate_in_place(dir)
 
 
 func _anim_play_walk(dir: Vector2) -> void:
-	if anim == null:
+	if player_animation == null:
 		return
 
-	var name := _anim_name("walk", dir)
-	if name != "" and anim.animation != name:
-		anim.play(name)
+	player_animation.play_walk(dir)
 
 
 func _anim_play_idle(dir: Vector2) -> void:
-	if anim == null:
+	if player_animation == null:
 		return
 
-	var name := _anim_name("idle", dir)
-	if name != "" and anim.animation != name:
-		anim.play(name)
+	player_animation.play_idle(dir)
 
 
-func _anim_name(prefix: String, dir: Vector2) -> String:
-	if dir == Vector2.DOWN:
-		return prefix + "_down"
-	if dir == Vector2.UP:
-		return prefix + "_up"
-	if dir == Vector2.LEFT:
-		return prefix + "_left"
-	if dir == Vector2.RIGHT:
-		return prefix + "_right"
-	return ""
+func get_facing_direction() -> Vector2i:
+	if player_animation == null:
+		return Vector2i.DOWN
+
+	return player_animation.get_facing_direction()
+	
+
+# =========================
+# ANIMATION / FACING
+## =========================
 
 func debug_position() -> void:
 	var tile_size := 32
@@ -288,8 +322,8 @@ func _get_current_floor_index() -> int:
 	return floor_manager.get_floor_index_for_global_z(get_global_z())
 
 
-func _get_floors() -> Array:
-	return floor_manager.get_floors()
+#func _get_floors() -> Array:
+	#return floor_manager.get_floors()
 
 
 # =========================
@@ -298,67 +332,3 @@ func _get_floors() -> Array:
 func update_floors_by_occlusion() -> void:
 	if occlusion_controller != null:
 		occlusion_controller.update_occlusion()
-
-
-# =========================
-# DEBUG
-# =========================
-func _get_tilemaps_in_floor(floor_node: Node) -> Array:
-	var out: Array = []
-
-	for ch in floor_node.get_children():
-		if ch is TileMap:
-			out.append(ch)
-		elif ch.has_method("get_cell_source_id") and ch.has_method("local_to_map"):
-			out.append(ch)
-
-	return out
-
-
-func _get_tiledata(tm: Node, cell: Vector2i) -> TileData:
-	if tm is TileMap:
-		return (tm as TileMap).get_cell_tile_data(0, cell)
-
-	return tm.get_cell_tile_data(cell)
-func debug_tile_under_player() -> void:
-	var floors := floor_manager.get_floors()
-	var idx := _get_current_floor_index()
-
-	if idx == -1:
-		#print("[TILE DEBUG] floor index inválido")
-		return
-
-	var floor_node := floors[idx] as Node
-	var tms := _get_tilemaps_in_floor(floor_node)
-
-	#print("\n===== TILE UNDER PLAYER =====")
-	#print("player_pos=", global_position, " floor=", current_floor)
-
-	for tm in tms:
-		var tm2d := tm as Node2D
-		var local_pos := tm2d.to_local(global_position)
-		var cell: Vector2i = tm.local_to_map(local_pos)
-		var td := _get_tiledata(tm, cell)
-
-		#print("TM=", tm.name, " cell=", cell)
-
-		if td == null:
-			#print("  sem tile")
-			continue
-
-		#print("  source_id=", tm.get_cell_source_id(cell))
-		#print("  is_walkable=", td.get_custom_data("is_walkable"))
-		#print("  is_wall=", td.get_custom_data("is_wall"))
-		#print("  is_window=", td.get_custom_data("is_window"))
-		#print("  is_water=", td.get_custom_data("is_water"))
-
-	#print("============================\n")
-#func _debug() -> void:
-	#print("Pos:", global_position, " Floor:", current_floor, " Moving:", is_moving)
-
-
-#func debug_sqm_position() -> void:
-	#var sqm_x := int(floor(global_position.x / TILE_SIZE))
-	#var sqm_y := int(floor(global_position.y / TILE_SIZE))
-#
-	#print("[SQM] x=", sqm_x, " y=", sqm_y, " z=", current_floor)

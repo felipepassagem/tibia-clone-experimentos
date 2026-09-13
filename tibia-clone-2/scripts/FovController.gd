@@ -1,14 +1,17 @@
 extends Node
 class_name FovController
 
-const TileQuery = preload("res://scripts/TileQuery.gd")
 
 @export var floor_manager_path: NodePath = NodePath("../FloorManager")
-@onready var floor_manager: Node = get_node_or_null(floor_manager_path)
 
-# Opcional: se quiser setar no Inspector como fallback (não é mais obrigatório)
+@onready var floor_manager: Node = (
+	get_node_or_null(floor_manager_path)
+)
+
+
+# Opcional: fallback pelo Inspector.
 @export var player_visual_path: NodePath
-@onready var _fallback_player_visual: Node2D = get_node_or_null(player_visual_path) as Node2D
+
 
 const FOV_OFFSETS := [
 	Vector2i(0, 0),

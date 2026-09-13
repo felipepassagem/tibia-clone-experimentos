@@ -1,66 +1,67 @@
-[gd_scene load_steps=20 format=3 uid="uid://bq1xqqbkpauor"]
+[gd_scene load_steps=21 format=3 uid="uid://bq1xqqbkpauor"]
 
-[ext_resource type="Script" uid="uid://ld2jjldp5hd5" path="res://scripts/Player.gd" id="1_kpjcp"]
-[ext_resource type="Texture2D" uid="uid://berymtbheqovc" path="res://assets/player_temp/otsp_creatures_02.png" id="2_kpjcp"]
-[ext_resource type="Script" uid="uid://crof36gsceep6" path="res://scripts/PlayerMovement.gd" id="3_kne1u"]
+[ext_resource type="Script" uid="uid://ld2jjldp5hd5" path="res://player/player.gd" id="1_g1dw6"]
+[ext_resource type="Texture2D" uid="uid://berymtbheqovc" path="res://assets/player_temp/otsp_creatures_02.png" id="2_yw30f"]
+[ext_resource type="Script" uid="uid://crof36gsceep6" path="res://scripts/PlayerMovement.gd" id="3_qjkh3"]
+[ext_resource type="Script" uid="uid://bp6y1jqphb2rg" path="res://player/player_animation.gd" id="4_yw30f"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kpjcp"]
 size = Vector2(9.375, 9.1875)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ioo17"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(256, 192, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wse8f"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(448, 192, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ic0uy"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(320, 192, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_k3n1d"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(384, 192, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2o6r5"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(256, 256, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_70uel"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(256, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hiqwa"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(256, 256, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2u3nc"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(448, 322, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_udxuc"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(448, 258, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ikiii"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(448, 321, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cbp6q"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(320, 256, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_26xuy"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(320, 320, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bc84e"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(384, 256, 64, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wukud"]
-atlas = ExtResource("2_kpjcp")
+atlas = ExtResource("2_yw30f")
 region = Rect2(384, 320, 64, 64)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_il2jm"]
@@ -168,8 +169,7 @@ animations = [{
 
 [node name="Player" type="CharacterBody2D"]
 collision_mask = 2
-script = ExtResource("1_kpjcp")
-anim_path = NodePath("Anim")
+script = ExtResource("1_g1dw6")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 z_as_relative = false
@@ -191,4 +191,7 @@ animation = &"walk_down"
 [node name="RemoteToVisual" type="RemoteTransform2D" parent="."]
 
 [node name="Movement" type="Node2D" parent="."]
-script = ExtResource("3_kne1u")
+script = ExtResource("3_qjkh3")
+
+[node name="PlayerAnimation" type="Node" parent="."]
+script = ExtResource("4_yw30f")

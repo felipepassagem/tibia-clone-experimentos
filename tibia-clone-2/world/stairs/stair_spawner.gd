@@ -33,13 +33,13 @@ func _ready() -> void:
 
 
 func spawn_stairs() -> void:
-	if stair_scene == null:
-		print("[STAIR SPAWNER] stair_scene não definida")
-		return
-
-	if stairs_container == null:
-		print("[STAIR SPAWNER] Stairs container não encontrado")
-		return
+	#if stair_scene == null:
+		#print("[STAIR SPAWNER] stair_scene não definida")
+		#return
+#
+	#if stairs_container == null:
+		#print("[STAIR SPAWNER] Stairs container não encontrado")
+		#return
 
 	for i in range(stairs_data.size()):
 		var data = stairs_data[i]

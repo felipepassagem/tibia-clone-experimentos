@@ -10,6 +10,11 @@ extends Resource
 @export var key: StringName
 @export var display_name: String = ""
 
+# ============================================================
+# LOOK
+# ============================================================
+
+@export_multiline var look_description: String = ""
 
 # ============================================================
 # VISUAL
