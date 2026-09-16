@@ -1,0 +1,835 @@
+[gd_scene load_steps=24 format=3 uid="uid://bq1xqqbkpauor"]
+
+[ext_resource type="Script" uid="uid://ld2jjldp5hd5" path="res://player/player.gd" id="1_g1dw6"]
+[ext_resource type="Texture2D" uid="uid://berymtbheqovc" path="res://assets/player_temp/otsp_creatures_02.png" id="2_yw30f"]
+[ext_resource type="Script" uid="uid://bp6y1jqphb2rg" path="res://player/player_animation.gd" id="4_yw30f"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kpjcp"]
+size = Vector2(9.375, 9.1875)
+
+[sub_resource type="GDScript" id="GDScript_g1dw6"]
+script/source = "#extends Node
+#class_name PlayerMovement
+#
+#
+#var player: CharacterBody2D
+#
+#
+## ============================================================
+## SETUP
+## ============================================================
+#
+#func set_player(
+	#p: CharacterBody2D
+#) -> void:
+	#player = p
+#
+#
+## ============================================================
+## READY
+## ============================================================
+#
+#func _ready() -> void:
+	#if player == null:
+		#player = get_parent() as CharacterBody2D
+#
+	#if player == null:
+		#player = (
+			#get_tree()
+			#.current_scene
+			#.find_child(
+				#\"Player\",
+				#true,
+				#false
+			#) as CharacterBody2D
+		#)
+#
+	#if player == null:
+		#print(
+			#\"[MOVEMENT] ERRO: Player não encontrado.\"
+		#)
+#
+#
+## ============================================================
+## PHYSICS
+## ============================================================
+#
+#func tick_physics(
+	#delta: float
+#) -> void:
+	#if player == null:
+		#return
+#
+#
+	## ========================================================
+	## SHIFT
+	## ========================================================
+#
+	#if Input.is_action_pressed(\"ui_shift\"):
+		#player.velocity = Vector2.ZERO
+		#player.move_and_slide()
+		#return
+#
+#
+	## ========================================================
+	## MOVIMENTO EM ANDAMENTO
+	## ========================================================
+#
+	#if player.is_moving:
+		#_move_towards_target(
+			#delta
+		#)
+		#return
+#
+#
+	## ========================================================
+	## NOVO PASSO
+	## ========================================================
+#
+	#var dir := _get_input_direction_8()
+#
+	#if dir != Vector2.ZERO:
+		#_start_step(
+			#dir
+		#)
+#
+#
+## ============================================================
+## INPUT
+## ============================================================
+#
+#func _get_input_direction_8() -> Vector2:
+	#var x := (
+		#int(
+			#Input.is_action_pressed(
+				#\"ui_right\"
+			#)
+		#)
+		#-
+		#int(
+			#Input.is_action_pressed(
+				#\"ui_left\"
+			#)
+		#)
+	#)
+#
+	#var y := (
+		#int(
+			#Input.is_action_pressed(
+				#\"ui_down\"
+			#)
+		#)
+		#-
+		#int(
+			#Input.is_action_pressed(
+				#\"ui_up\"
+			#)
+		#)
+	#)
+#
+	#return Vector2(
+		#sign(x),
+		#sign(y)
+	#)
+#
+#
+## ============================================================
+## INÍCIO DO PASSO
+## ============================================================
+#
+#func _start_step(
+	#dir: Vector2
+#) -> void:
+#
+#
+	## ========================================================
+	## GROUND LAYER
+	## ========================================================
+#
+	#if player.ground_layer == null:
+		#push_warning(
+			#\"[MOVEMENT] GroundLayer do Player é null.\"
+		#)
+		#return
+	#if _try_floor_transition(dir):
+		#return
+#
+#
+	## ========================================================
+	## DESTINO
+	## ========================================================
+#
+	#var motion: Vector2 = (
+		#dir
+		#* float(player.TILE_SIZE)
+	#)
+#
+	#var target_pos: Vector2 = (
+		#player.global_position
+		#+ motion
+	#)
+#
+#
+	## ========================================================
+	## CÉLULA DE DESTINO
+	## ========================================================
+#
+	#var local_pos: Vector2 = (
+		#player.ground_layer.to_local(
+			#target_pos
+		#)
+	#)
+#
+	#var target_cell: Vector2i = (
+		#player.ground_layer.local_to_map(
+			#local_pos
+		#)
+	#)
+#
+#
+	## ========================================================
+	## VALIDAÇÃO DO SQM
+	## ========================================================
+#
+	#if not player.can_walk(
+		#target_cell
+	#):
+		#return
+#
+#
+	## ========================================================
+	## COLISÃO
+	## ========================================================
+#
+	#if player.test_move(
+		#player.global_transform,
+		#motion
+	#):
+		#return
+#
+#
+	## ========================================================
+	## DEFINE DESTINO
+	## ========================================================
+#
+	#player.target_position = (
+		#player.global_position
+		#+ motion
+	#)
+#
+#
+	## ========================================================
+	## DIREÇÃO VISUAL
+	## ========================================================
+#
+	#var face_dir := _dir8_to_cardinal(
+		#dir
+	#)
+#
+	#if player.has_method(
+		#\"set_facing\"
+	#):
+		#player.set_facing(
+			#face_dir
+		#)
+#
+#
+	## ========================================================
+	## ANIMAÇÃO
+	## ========================================================
+#
+	#if player.has_method(
+		#\"_anim_play_walk\"
+	#):
+		#player._anim_play_walk(
+			#face_dir
+		#)
+#
+#
+	## ========================================================
+	## INICIA MOVIMENTO
+	## ========================================================
+#
+	#player.is_moving = true
+#func _try_floor_transition(dir: Vector2) -> bool:
+	#if player.ground_layer == null:
+		#return false
+#
+	#var floor_node: Node = player.ground_layer.get_parent()
+	#if floor_node == null:
+		#return false
+#
+	#var transitions := floor_node.get_node_or_null(
+		#\"Transitions\"
+	#) as TileMapLayer
+#
+	#if transitions == null:
+		#return false
+#
+	#var local_pos: Vector2 = transitions.to_local(
+		#player.global_position
+	#)
+	#var current_cell: Vector2i = transitions.local_to_map(
+		#local_pos
+	#)
+#
+	#var tile_data: TileData = transitions.get_cell_tile_data(
+		#current_cell
+	#)
+#
+	#if tile_data == null:
+		#return false
+#
+	#var transition_on_enter = tile_data.get_custom_data(
+		#\"transition_on_enter\"
+	#)
+#
+	#if transition_on_enter == true:
+		#return false
+#
+	#var floor_delta: int = int(
+		#tile_data.get_custom_data(\"floor_delta\")
+	#)
+#
+	#if floor_delta == 0:
+		#return false
+#
+	#var transition_dir = tile_data.get_custom_data(
+		#\"transition_dir\"
+	#)
+#
+	#if transition_dir == null:
+		#return false
+#
+	#if Vector2i(dir) != transition_dir:
+		#return false
+#
+	#player.change_floor(floor_delta)
+	#return true
+## ============================================================
+## MOVIMENTO ATÉ O DESTINO
+## ============================================================
+#
+#func _move_towards_target(
+	#delta: float
+#) -> void:
+	#var to_target: Vector2 = (
+		#player.target_position
+		#- player.global_position
+	#)
+#
+	#var is_diagonal := (
+		#to_target.x != 0.0
+		#and to_target.y != 0.0
+	#)
+#
+#
+	## ========================================================
+	## VELOCIDADE
+	## ========================================================
+#
+	#var step_px: float
+#
+	#if player.has_method(
+		#\"get_pixels_per_second\"
+	#):
+		#step_px = (
+			#player.get_pixels_per_second(
+				#is_diagonal
+			#)
+			#* delta
+		#)
+#
+	#else:
+		#var tps: float = (
+			#player.tiles_per_second
+			#* player.speed_mult
+		#)
+#
+		#var base: float = (
+			#float(player.TILE_SIZE)
+			#* tps
+		#)
+#
+		#step_px = (
+			#base
+			#*
+			#(
+				#player.DIAG_FACTOR
+				#if is_diagonal
+				#else 1.0
+			#)
+			#*
+			#delta
+		#)
+#
+#
+	## ========================================================
+	## PASSO CONCLUÍDO
+	## ========================================================
+#
+	#if to_target.length() <= step_px:
+		#player.global_position = (
+			#player.target_position
+		#)
+#
+		#player.is_moving = false
+#
+#
+		## ====================================================
+		## EVENTOS PÓS-MOVIMENTO
+		## ====================================================
+#
+		#if player.has_method(
+			#\"on_step_finished\"
+		#):
+			#player.on_step_finished()
+#
+#
+		## ====================================================
+		## VOLTA PARA IDLE
+		## ====================================================
+#
+		#if player.has_method(
+			#\"_anim_play_idle\"
+		#):
+			#player._anim_play_idle(
+				#_get_current_facing_direction()
+			#)
+#
+		#return
+#
+#
+	## ========================================================
+	## MOVIMENTO INTERMEDIÁRIO
+	## ========================================================
+#
+	#player.global_position += (
+		#to_target.normalized()
+		#* step_px
+	#)
+#
+#
+## ============================================================
+## DIREÇÃO CARDINAL
+## ============================================================
+#
+#func _dir8_to_cardinal(
+	#dir: Vector2
+#) -> Vector2:
+	#if dir == Vector2.ZERO:
+		#return (
+			#_get_current_facing_direction()
+		#)
+#
+#
+	#if (
+		#dir.x != 0
+		#and dir.y == 0
+	#):
+		#return (
+			#Vector2.RIGHT
+			#if dir.x > 0
+			#else Vector2.LEFT
+		#)
+#
+#
+	#if (
+		#dir.y != 0
+		#and dir.x == 0
+	#):
+		#return (
+			#Vector2.DOWN
+			#if dir.y > 0
+			#else Vector2.UP
+		#)
+#
+#
+	#if abs(dir.x) >= abs(dir.y):
+		#return (
+			#Vector2.RIGHT
+			#if dir.x > 0
+			#else Vector2.LEFT
+		#)
+#
+#
+	#return (
+		#Vector2.DOWN
+		#if dir.y > 0
+		#else Vector2.UP
+	#)
+#
+#
+## ============================================================
+## DIREÇÃO ATUAL DO PLAYER
+## ============================================================
+#
+#func _get_current_facing_direction() -> Vector2:
+	#if (
+		#player != null
+		#and player.has_method(
+			#\"get_facing_direction\"
+		#)
+	#):
+		#return Vector2(
+			#player.get_facing_direction()
+		#)
+#
+	#return Vector2.DOWN
+"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ioo17"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(256, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wse8f"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(448, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ic0uy"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(320, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k3n1d"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(384, 192, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2o6r5"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(256, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_70uel"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(256, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hiqwa"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(256, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2u3nc"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(448, 322, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_udxuc"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(448, 258, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ikiii"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(448, 321, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cbp6q"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(320, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_26xuy"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(320, 320, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bc84e"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(384, 256, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wukud"]
+atlas = ExtResource("2_yw30f")
+region = Rect2(384, 320, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_il2jm"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ioo17")
+}],
+"loop": true,
+"name": &"idle_down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wse8f")
+}],
+"loop": true,
+"name": &"idle_left",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ic0uy")
+}],
+"loop": true,
+"name": &"idle_right",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k3n1d")
+}],
+"loop": true,
+"name": &"idle_up",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2o6r5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_70uel")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hiqwa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_70uel")
+}],
+"loop": true,
+"name": &"walk_down",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2u3nc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_udxuc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ikiii")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_udxuc")
+}],
+"loop": true,
+"name": &"walk_left",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cbp6q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_26xuy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cbp6q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_26xuy")
+}],
+"loop": true,
+"name": &"walk_right",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bc84e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wukud")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bc84e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wukud")
+}],
+"loop": true,
+"name": &"walk_up",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_g6k8r"]
+
+[sub_resource type="GDScript" id="GDScript_yw30f"]
+script/source = "#extends Node
+#class_name OcclusionController
+#
+#
+#var player: CharacterBody2D
+#
+#
+## ============================================================
+## CONFIGURAÇÃO
+## ============================================================
+#
+#func set_player(p: CharacterBody2D) -> void:
+	#player = p
+#
+#
+## ============================================================
+## ATUALIZAÇÃO DA OCLUSÃO
+## ============================================================
+#
+#func update_occlusion() -> void:
+	#if player == null:
+		#return
+#
+	#if player.floor_manager == null:
+		#return
+#
+	#var hit_floor := _get_lowest_hit_upper_floor()
+#
+	#if hit_floor == null:
+		#player.floor_manager.set_floors_above_visible_by_player(
+			#player,
+			#true,
+			#player.player_visual
+		#)
+		#return
+#
+	#var hit_logical: int = (
+		#player.floor_manager.z_to_floor_logical(
+			#hit_floor.z_index
+		#)
+	#)
+#
+	#for f in player.floor_manager.get_floors():
+		#var ci := f as CanvasItem
+#
+		#var logical: int = (
+			#player.floor_manager.z_to_floor_logical(
+				#ci.z_index
+			#)
+		#)
+#
+		#ci.visible = logical < hit_logical
+#
+	#if player.player_visual != null:
+		#player.player_visual.visible = true
+#
+		#if player.player_visual.get_parent() is CanvasItem:
+			#(
+				#player.player_visual.get_parent()
+				#as CanvasItem
+			#).visible = true
+#
+#
+## ============================================================
+## DETECÇÃO DO ANDAR SUPERIOR
+## ============================================================
+#
+#func _get_lowest_hit_upper_floor() -> CanvasItem:
+	#if player == null or player.floor_manager == null:
+		#return null
+#
+	#var best_floor: CanvasItem = null
+	#var best_logical: int = 999999
+#
+	#for f in player.floor_manager.get_floors():
+		#var floor_ci := f as CanvasItem
+		#var logical: int = player.floor_manager.z_to_floor_logical(
+			#floor_ci.z_index
+		#)
+#
+		#if logical <= player.current_floor:
+			#continue
+#
+		#if not _floor_occludes_player(floor_ci):
+			#continue
+#
+		#if logical < best_logical:
+			#best_logical = logical
+			#best_floor = floor_ci
+#
+	#return best_floor
+## ============================================================
+## RESOLVE O FLOOR A PARTIR DO COLLIDER
+## ============================================================
+#
+#func _resolve_floor_from_collider(
+	#col: Object
+#) -> CanvasItem:
+	#if col == null:
+		#return null
+#
+	#var n := col as Node
+#
+	#while n != null:
+		#if (
+			#n is CanvasItem
+			#and String(n.name).to_lower().begins_with(\"floor\")
+		#):
+			#return n as CanvasItem
+#
+		#n = n.get_parent()
+#
+	#return null
+	#
+#func _floor_occludes_player(floor_node: Node) -> bool:
+	#var occlusion_layers := get_tree().get_nodes_in_group(
+		#\"occlusion_layer\"
+	#)
+#
+	#for node in occlusion_layers:
+		#if not node is TileMapLayer:
+			#continue
+#
+		#if not floor_node.is_ancestor_of(node):
+			#continue
+#
+		#var tilemap := node as TileMapLayer
+		#var local_pos: Vector2 = tilemap.to_local(
+			#player.global_position
+		#)
+		#var cell: Vector2i = tilemap.local_to_map(local_pos)
+#
+		#if tilemap.get_cell_source_id(cell) != -1:
+			#return true
+#
+	#return false
+"
+
+[sub_resource type="GDScript" id="GDScript_qjkh3"]
+script/source = "#class_name PlayerFloorController
+#extends Node
+#
+#
+#var player: CharacterBody2D
+#
+#
+#func set_player(
+	#player_node: CharacterBody2D
+#) -> void:
+	#player = player_node
+"
+
+[node name="Player" type="CharacterBody2D"]
+collision_mask = 2
+script = ExtResource("1_g1dw6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+z_as_relative = false
+y_sort_enabled = true
+position = Vector2(20, 23)
+shape = SubResource("RectangleShape2D_kpjcp")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(1.3, 1.3)
+position_smoothing_speed = 10.0
+
+[node name="Movement" type="Node2D" parent="."]
+script = SubResource("GDScript_g1dw6")
+
+[node name="PlayerAnimation" type="Node" parent="."]
+script = ExtResource("4_yw30f")
+
+[node name="PlayerVisual" type="Node2D" parent="."]
+
+[node name="Anim" type="AnimatedSprite2D" parent="PlayerVisual"]
+y_sort_enabled = true
+position = Vector2(-2, -5)
+scale = Vector2(1, 1.10937)
+sprite_frames = SubResource("SpriteFrames_il2jm")
+animation = &"walk_down"
+
+[node name="OcclusionCast" type="ShapeCast2D" parent="."]
+shape = SubResource("RectangleShape2D_g6k8r")
+exclude_parent = false
+target_position = Vector2(0, 0)
+margin = 1.0
+collision_mask = 2147483648
+
+[node name="OcclusionController" type="Node" parent="."]
+script = SubResource("GDScript_yw30f")
+
+[node name="FloorController" type="Node" parent="."]
+script = SubResource("GDScript_qjkh3")

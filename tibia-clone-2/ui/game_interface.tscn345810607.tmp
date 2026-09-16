@@ -1,0 +1,143 @@
+[gd_scene load_steps=7 format=3 uid="uid://cn44sjq14aa34"]
+
+[ext_resource type="Script" uid="uid://dkmc4xmxajai4" path="res://ui/game_area_resize.gd" id="1_5phrw"]
+[ext_resource type="PackedScene" uid="uid://bojh2wgayao5r" path="res://world/world.tscn" id="1_aowqk"]
+[ext_resource type="Script" uid="uid://ce6hul44ns30o" path="res://ui/game_interface.gd" id="1_imm6w"]
+[ext_resource type="Script" uid="uid://n5ptbr4c380m" path="res://items/inventory/ui/inventory_panel.gd" id="3_u6eqf"]
+[ext_resource type="Script" uid="uid://cyduxreybogke" path="res://ui/messages/game_message_manager.gd" id="5_p7m1x"]
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_5phrw"]
+viewport_path = NodePath("MainLayout/TopArea/GameArea/GameCenter/GameWrapper/GameViewport")
+
+[node name="GameInterface" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_imm6w")
+
+[node name="MainLayout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 16.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopArea" type="HBoxContainer" parent="MainLayout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LeftSidebarOuter" type="PanelContainer" parent="MainLayout/TopArea"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+
+[node name="LeftSidebar" type="PanelContainer" parent="MainLayout/TopArea"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+
+[node name="ColorRect" type="ColorRect" parent="MainLayout/TopArea/LeftSidebar"]
+layout_mode = 2
+color = Color(0.160784, 1, 1, 1)
+
+[node name="GameArea" type="PanelContainer" parent="MainLayout/TopArea"]
+custom_minimum_size = Vector2(800, 672)
+layout_mode = 2
+
+[node name="GameCenter" type="CenterContainer" parent="MainLayout/TopArea/GameArea"]
+layout_mode = 2
+
+[node name="GameWrapper" type="Control" parent="MainLayout/TopArea/GameArea/GameCenter"]
+custom_minimum_size = Vector2(800, 672)
+layout_mode = 2
+script = ExtResource("1_5phrw")
+
+[node name="GameViewport" type="SubViewport" parent="MainLayout/TopArea/GameArea/GameCenter/GameWrapper"]
+handle_input_locally = false
+physics_object_picking = true
+size = Vector2i(800, 672)
+render_target_update_mode = 4
+
+[node name="World" parent="MainLayout/TopArea/GameArea/GameCenter/GameWrapper/GameViewport" instance=ExtResource("1_aowqk")]
+
+[node name="GameDisplay" type="TextureRect" parent="MainLayout/TopArea/GameArea/GameCenter/GameWrapper"]
+custom_minimum_size = Vector2(480, 480)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("ViewportTexture_5phrw")
+expand_mode = 1
+
+[node name="ResizeHandle" type="Button" parent="MainLayout/TopArea/GameArea/GameCenter/GameWrapper"]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = -31.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "◢"
+
+[node name="LookMessage" type="Label" parent="MainLayout/TopArea/GameArea/GameCenter/GameWrapper"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 10.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightSidebar" type="PanelContainer" parent="MainLayout/TopArea"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+
+[node name="InventoryPanel" type="PanelContainer" parent="MainLayout/TopArea/RightSidebar"]
+layout_mode = 2
+script = ExtResource("3_u6eqf")
+
+[node name="InventoryGrid" type="GridContainer" parent="MainLayout/TopArea/RightSidebar/InventoryPanel"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+columns = 4
+
+[node name="RightSidebarOuter" type="PanelContainer" parent="MainLayout/TopArea"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+
+[node name="BottomBar" type="PanelContainer" parent="MainLayout"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+
+[node name="ColorRect" type="ColorRect" parent="MainLayout/BottomBar"]
+layout_mode = 2
+color = Color(0.0901961, 1, 0.0666667, 1)
+
+[node name="ContextMenu" type="PopupMenu" parent="."]
+visible = true
+unfocusable = true
+
+[node name="GameMessageManager" type="Node" parent="."]
+script = ExtResource("5_p7m1x")
+
+[node name="LookMessageTimer" type="Timer" parent="."]
+wait_time = 3.0
+one_shot = true

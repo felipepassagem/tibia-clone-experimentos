@@ -41,27 +41,35 @@ func tick_physics(delta: float) -> void:
 func _get_input_direction_8() -> Vector2:
 	var x := int(Input.is_action_pressed("ui_right")) - int(Input.is_action_pressed("ui_left"))
 	var y := int(Input.is_action_pressed("ui_down")) - int(Input.is_action_pressed("ui_up"))
-
 	return Vector2(sign(x), sign(y))
 
 
 func _start_step(dir: Vector2) -> void:
+	if player.floor_controller == null:
+		return
+
+	var ground_layer: TileMapLayer = player.floor_controller.ground_layer
+
+	if ground_layer == null:
+		return
+
+	if player.floor_controller.try_floor_transition(dir):
+		return
+
 	var motion: Vector2 = dir * float(player.TILE_SIZE)
 	var target_pos: Vector2 = player.global_position + motion
+	var local_pos: Vector2 = ground_layer.to_local(target_pos)
+	var target_cell: Vector2i = ground_layer.local_to_map(local_pos)
 
-	var local_pos = player.ground_layer.to_local(target_pos)
-	var target_cell = player.ground_layer.local_to_map(local_pos)
-
-	if not player.can_walk(target_cell):
+	if not player.floor_controller.can_walk(target_cell):
 		return
+
 	if player.test_move(player.global_transform, motion):
 		return
 
-	player.target_position = player.global_position + motion
+	player.target_position = target_pos
 
 	var face_dir := _dir8_to_cardinal(dir)
-
-	player.last_dir = face_dir
 
 	if player.has_method("set_facing"):
 		player.set_facing(face_dir)
@@ -75,7 +83,6 @@ func _start_step(dir: Vector2) -> void:
 func _move_towards_target(delta: float) -> void:
 	var to_target: Vector2 = player.target_position - player.global_position
 	var is_diagonal := to_target.x != 0.0 and to_target.y != 0.0
-
 	var step_px: float
 
 	if player.has_method("get_pixels_per_second"):
@@ -93,7 +100,7 @@ func _move_towards_target(delta: float) -> void:
 			player.on_step_finished()
 
 		if player.has_method("_anim_play_idle"):
-			player._anim_play_idle(player.last_dir)
+			player._anim_play_idle(_get_current_facing_direction())
 
 		return
 
@@ -102,7 +109,7 @@ func _move_towards_target(delta: float) -> void:
 
 func _dir8_to_cardinal(dir: Vector2) -> Vector2:
 	if dir == Vector2.ZERO:
-		return player.last_dir if player != null else Vector2.DOWN
+		return _get_current_facing_direction()
 
 	if dir.x != 0 and dir.y == 0:
 		return Vector2.RIGHT if dir.x > 0 else Vector2.LEFT
@@ -114,3 +121,10 @@ func _dir8_to_cardinal(dir: Vector2) -> Vector2:
 		return Vector2.RIGHT if dir.x > 0 else Vector2.LEFT
 
 	return Vector2.DOWN if dir.y > 0 else Vector2.UP
+
+
+func _get_current_facing_direction() -> Vector2:
+	if player != null and player.has_method("get_facing_direction"):
+		return Vector2(player.get_facing_direction())
+
+	return Vector2.DOWN

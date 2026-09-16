@@ -68,13 +68,13 @@ func spawn_stairs() -> void:
 			cell.x,
 			cell.y
 		]
-
-		print(
-			"[STAIR SPAWNER] criada #", i,
-			" name=", stair.name,
-			" floor=", floor_logical,
-			" cell=", cell,
-			" pos=", stair.global_position,
-			" delta=", stair.floor_delta,
-			" offset=", stair.cell_offset
-		)
+#
+		#print(
+			#"[STAIR SPAWNER] criada #", i,
+			#" name=", stair.name,
+			#" floor=", floor_logical,
+			#" cell=", cell,
+			#" pos=", stair.global_position,
+			#" delta=", stair.floor_delta,
+			#" offset=", stair.cell_offset
+		#)

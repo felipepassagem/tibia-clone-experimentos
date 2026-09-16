@@ -151,14 +151,14 @@ func _handle_right_click() -> void:
 		viewport_position
 	)
 	
-func _print_look(
-	look_name: String,
-	look_description: String
-) -> void:
-	print("[LOOK] ", look_name)
-
-	if look_description != "":
-		print("[LOOK] ", look_description)
+#func _print_look(
+	#look_name: String,
+	#look_description: String
+#) -> void:
+	#print("[LOOK] ", look_name)
+#
+	#if look_description != "":
+		#print("[LOOK] ", look_description)
 		
 func _request_tile_context(
 	tilemap: Node,
