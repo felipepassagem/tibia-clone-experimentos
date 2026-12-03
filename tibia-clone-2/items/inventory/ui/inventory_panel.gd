@@ -5,6 +5,10 @@ const INVENTORY_SLOT_SCENE: PackedScene = preload(
 	"res://items/inventory/ui/inventory_slot.tscn"
 )
 
+const INVENTORY_PLACEHOLDER: Texture2D = preload(
+	"res://assets/ui/inventory/placeholders/inventory_placeholder.png"
+)
+
 @onready var inventory_grid: GridContainer = $InventoryGrid
 
 var inventory: Inventory
@@ -16,28 +20,26 @@ signal item_context_requested(
 	screen_position: Vector2
 )
 
+
 func _ready() -> void:
 	create_slots()
 
 
 func set_inventory(new_inventory: Inventory) -> void:
-	# Desconecta do inventário anterior, se houver.
-	if (
-		inventory != null
-		and inventory.changed.is_connected(_on_inventory_changed)
-	):
+	if inventory != null and inventory.changed.is_connected(_on_inventory_changed):
 		inventory.changed.disconnect(_on_inventory_changed)
 
 	inventory = new_inventory
 
-	# Escuta alterações do novo inventário.
 	if inventory != null:
 		inventory.changed.connect(_on_inventory_changed)
 
-	refresh()
+	create_slots()
+
 
 func _on_inventory_changed() -> void:
 	refresh()
+
 
 func create_slots() -> void:
 	for child in inventory_grid.get_children():
@@ -51,36 +53,33 @@ func create_slots() -> void:
 		slot_count = inventory.slots.size()
 
 	for i in range(slot_count):
-		var slot := (
-			INVENTORY_SLOT_SCENE.instantiate()
-			as InventorySlot
-		)
+		var slot := INVENTORY_SLOT_SCENE.instantiate() as InventorySlot
 
 		if slot == null:
-			push_warning(
-				"[INVENTORY UI] Falha ao criar slot %d." % i
-			)
+			push_warning("[INVENTORY UI] Falha ao criar slot %d." % i)
 			continue
-			
+
 		slot.slot_index = i
-		
+		slot.set_placeholder(INVENTORY_PLACEHOLDER)
+
 		inventory_grid.add_child(slot)
 		slot_nodes.append(slot)
-		
-		slot.context_requested.connect(
-		_on_slot_context_requested
-		)
+
+		slot.context_requested.connect(_on_slot_context_requested)
 
 	refresh()
 
 
 func refresh() -> void:
 	if inventory == null:
+		for slot in slot_nodes:
+			slot.set_item(null)
 		return
 
 	for i in range(slot_nodes.size()):
 		var item: ItemInstance = inventory.get_item(i)
 		slot_nodes[i].set_item(item)
+
 
 func _on_slot_context_requested(
 	item: ItemInstance,

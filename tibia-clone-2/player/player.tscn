@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://bq1xqqbkpauor"]
+[gd_scene load_steps=8 format=3 uid="uid://bq1xqqbkpauor"]
 
 [ext_resource type="Script" uid="uid://ld2jjldp5hd5" path="res://player/player.gd" id="1_g1dw6"]
 [ext_resource type="Script" uid="uid://ddpd1bb34swyl" path="res://player/player_movement.gd" id="2_g6k8r"]
@@ -9,9 +9,7 @@
 [ext_resource type="Script" path="res://player/procedural_player_visual.gd" id="7_procedural"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kpjcp"]
-size = Vector2(9.375, 9.1875)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_g6k8r"]
+size = Vector2(24, 24)
 
 [node name="Player" type="CharacterBody2D"]
 collision_mask = 2
@@ -20,7 +18,7 @@ script = ExtResource("1_g1dw6")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 z_as_relative = false
 y_sort_enabled = true
-position = Vector2(20, 23)
+position = Vector2(16, 16)
 shape = SubResource("RectangleShape2D_kpjcp")
 
 [node name="Camera2D" type="Camera2D" parent="."]
@@ -36,16 +34,9 @@ script = ExtResource("3_boad6")
 [node name="PlayerVisual" type="Node2D" parent="."]
 
 [node name="Anim" type="Node2D" parent="PlayerVisual"]
-position = Vector2(20, 27)
+position = Vector2(16, 27)
 scale = Vector2(1.6, 1.6)
 script = ExtResource("7_procedural")
-
-[node name="OcclusionCast" type="ShapeCast2D" parent="."]
-shape = SubResource("RectangleShape2D_g6k8r")
-exclude_parent = false
-target_position = Vector2(0, 0)
-margin = 1.0
-collision_mask = 2147483648
 
 [node name="OcclusionController" type="Node" parent="."]
 script = ExtResource("5_rgyib")

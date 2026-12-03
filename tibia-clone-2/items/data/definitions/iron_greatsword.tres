@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3 uid="uid://cnapdo3j3v7y1"]
+
+[ext_resource type="Script" uid="uid://daj27scbbk8x" path="res://items/data/item_data.gd" id="1_h560h"]
+[ext_resource type="Texture2D" uid="uid://clccv2m6osp7a" path="res://assets/equipments/otps_equipment_01_transparent.png" id="2_fi217"]
+
+[resource]
+script = ExtResource("1_h560h")
+id = 3001
+key = &"iron_greatsword"
+display_name = "irons_greatsword"
+look_description = ""
+texture = ExtResource("2_fi217")
+texture_region = Rect2i(448, 0, 32, 32)
+weight = 40.0
+stackable = false
+max_stack = 1
+equippable = true
+equipment_slot = 6
+two_handed = true

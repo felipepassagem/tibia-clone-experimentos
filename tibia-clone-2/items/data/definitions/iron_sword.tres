@@ -14,4 +14,7 @@ texture_region = Rect2i(0, 32, 32, 32)
 weight = 35.0
 stackable = false
 max_stack = 1
+equippable = true
+equipment_slot = 6
+two_handed = false
 metadata/_custom_type_script = "uid://daj27scbbk8x"

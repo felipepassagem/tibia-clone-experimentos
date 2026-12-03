@@ -1,0 +1,39 @@
+[gd_scene load_steps=3 format=3 uid="uid://3pn28c3pkkr3"]
+
+[ext_resource type="Script" uid="uid://deo180q7rm280" path="res://ui/equipment_slot/equipment_slot.gd" id="1_wqfqp"]
+[ext_resource type="Texture2D" uid="uid://d1npwjpp0c75n" path="res://assets/ui/inventory/placeholders/uni_placeholder.png" id="2_3n10e"]
+
+[node name="EquipmentSlot" type="Panel"]
+custom_minimum_size = Vector2(40, 40)
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_wqfqp")
+
+[node name="SlotBackground" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("2_3n10e")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlaceholderIcon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ItemIcon" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="QuantityLabel" type="Label" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0

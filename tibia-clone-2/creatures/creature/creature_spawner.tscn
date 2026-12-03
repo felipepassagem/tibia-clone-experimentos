@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://bk67whssk4atx"]
+
+[ext_resource type="Script" uid="uid://bynd3xxwdgk6a" path="res://creatures/spaw/creature_spawner.gd" id="1_pgyx6"]
+
+[node name="CreatureSpawner" type="Node"]
+script = ExtResource("1_pgyx6")

@@ -64,8 +64,8 @@ func change_floor(delta: int) -> void:
 	current_floor = new_logical
 	update_ground_layer()
 
-	if player.has_method("update_floors_by_occlusion"):
-		player.update_floors_by_occlusion()
+	if player.occlusion_controller != null:
+		player.occlusion_controller.update_occlusion()
 
 
 func check_floor_transition() -> void:

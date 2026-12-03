@@ -6,7 +6,6 @@ signal player_floor_changed(player: CharacterBody2D, floor_node: CanvasItem)
 @export var floor00_z: int = 1000
 @export var floor_z_step: int = 100
 @export var floor_layer_bit_base: int = 15
-@export var floors_root_path: NodePath = NodePath("../Floors")
 
 var floors: Array = []
 var _floors_hidden_by_debug := false
@@ -18,11 +17,10 @@ func _ready() -> void:
 
 func refresh_floors() -> Array:
 	floors.clear()
-
-	var floors_root := get_node_or_null(floors_root_path)
+	var floors_root := get_node_or_null("../Floors")
 
 	if floors_root == null:
-		print("[FloorManager] ERRO: floors_root_path inválido -> ", floors_root_path)
+		push_warning("[FloorManager] Floors não encontrado.")
 		return floors
 
 	for child in floors_root.get_children():
@@ -50,11 +48,7 @@ func floor_to_layer_bit(floor_logical: int) -> int:
 
 func floor_to_layer_mask(floor_logical: int) -> int:
 	var bit := floor_to_layer_bit(floor_logical)
-
-	if bit < 0 or bit > 31:
-		return 0
-
-	return 1 << bit
+	return 0 if bit < 0 or bit > 31 else 1 << bit
 
 
 func apply_collision_for_floor(player: CharacterBody2D, floor_logical: int) -> void:
@@ -64,7 +58,7 @@ func apply_collision_for_floor(player: CharacterBody2D, floor_logical: int) -> v
 	var mask := floor_to_layer_mask(floor_logical)
 
 	if mask == 0:
-		print("[FloorManager] ERRO: mask inválida para floor=", floor_logical)
+		push_warning("[FloorManager] Mask inválida para floor %d." % floor_logical)
 		return
 
 	player.collision_layer = mask
@@ -88,10 +82,7 @@ func get_floor_index_for_global_z(global_z: int) -> int:
 			best_z = floor_item.z_index
 			best_idx = i
 
-	if best_idx == -1:
-		best_idx = 0
-
-	return best_idx
+	return 0 if best_idx == -1 else best_idx
 
 
 func get_floor_by_logical(floor_logical: int) -> CanvasItem:
@@ -108,13 +99,13 @@ func get_floor_by_logical(floor_logical: int) -> CanvasItem:
 
 
 func change_floor_for_player(player: CharacterBody2D, delta_idx: int) -> int:
-	if player == null:
+	if player == null or player.floor_controller == null:
 		return -1
 
 	if floors.is_empty():
 		refresh_floors()
 
-	var old_logical: int = player.current_floor
+	var old_logical: int = player.floor_controller.current_floor
 	var new_logical: int = old_logical + delta_idx
 	var old_floor := get_floor_by_logical(old_logical)
 	var new_floor := get_floor_by_logical(new_logical)
@@ -126,12 +117,10 @@ func change_floor_for_player(player: CharacterBody2D, delta_idx: int) -> int:
 
 	player.global_position += delta_offset
 	player.target_position += delta_offset
-	player.current_floor = new_logical
-
-	if player.floor_controller != null:
-		player.floor_controller.update_ground_layer()
-
+	player.floor_controller.current_floor = new_logical
+	player.floor_controller.update_ground_layer()
 	player.z_index = new_floor.z_index
+
 	apply_collision_for_floor(player, new_logical)
 	player_floor_changed.emit(player, new_floor)
 
@@ -156,10 +145,7 @@ func set_floors_above_visible_by_player(player: CanvasItem, visible: bool, playe
 		var canvas_item := floor_item as CanvasItem
 
 		if canvas_item.z_index > player_global_z:
-			if visual_floor != null and canvas_item == visual_floor:
-				canvas_item.visible = true
-			else:
-				canvas_item.visible = visible
+			canvas_item.visible = true if visual_floor != null and canvas_item == visual_floor else visible
 		else:
 			canvas_item.visible = true
 
@@ -170,24 +156,20 @@ func set_floors_above_visible_by_player(player: CanvasItem, visible: bool, playe
 			visual_floor.visible = true
 
 
-func toggle_hide_floors_above_player(player: Node) -> void:
-	if player == null:
+func toggle_hide_floors_above_player(player: CharacterBody2D) -> void:
+	if player == null or player.floor_controller == null:
 		return
 
 	if floors.is_empty():
 		refresh_floors()
 
-	var player_floor_logical: int = int(player.get("current_floor"))
+	var player_floor_logical: int = player.floor_controller.current_floor
 	_floors_hidden_by_debug = not _floors_hidden_by_debug
 
 	for floor_item in floors:
 		var canvas_item := floor_item as CanvasItem
 		var floor_logical := z_to_floor_logical(canvas_item.z_index)
-
-		if floor_logical > player_floor_logical:
-			canvas_item.visible = not _floors_hidden_by_debug
-		else:
-			canvas_item.visible = true
+		canvas_item.visible = floor_logical <= player_floor_logical or not _floors_hidden_by_debug
 
 
 func show_all_floors() -> void:
@@ -223,10 +205,7 @@ func set_floors_visible_from_z(from_floor_z: int, visible: bool, player_visual: 
 		var canvas_item := floor_item as CanvasItem
 
 		if canvas_item.z_index >= from_floor_z:
-			if visual_floor != null and canvas_item == visual_floor:
-				canvas_item.visible = true
-			else:
-				canvas_item.visible = visible
+			canvas_item.visible = true if visual_floor != null and canvas_item == visual_floor else visible
 		else:
 			canvas_item.visible = true
 

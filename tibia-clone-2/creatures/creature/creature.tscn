@@ -1,0 +1,34 @@
+[gd_scene load_steps=7 format=3 uid="uid://bqj5l4xrsbt6u"]
+
+[ext_resource type="Script" uid="uid://l0vlb2ibd4vu" path="res://creatures/creature/creature.gd" id="1_t1lgp"]
+[ext_resource type="SpriteFrames" uid="uid://dskmmfv831lmc" path="res://creatures/data/animations/bug_frames.tres" id="2_t1lgp"]
+[ext_resource type="Script" uid="uid://b7xt1r0bh23ox" path="res://creatures/creature/creature_sort.gd" id="2_yvait"]
+[ext_resource type="Script" uid="uid://n4dagtj4h68d" path="res://creatures/creature/creature_movement.gd" id="3_80j2b"]
+[ext_resource type="Script" uid="uid://b5kwyqqitpqjw" path="res://creatures/creature/creature_animation.gd" id="4_cph4l"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_my36y"]
+size = Vector2(28, 28)
+
+[node name="Creature" type="CharacterBody2D"]
+script = ExtResource("1_t1lgp")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_my36y")
+
+[node name="CreatureSort" type="Node2D" parent="."]
+script = ExtResource("2_yvait")
+
+[node name="CreatureVisual" type="Node2D" parent="CreatureSort"]
+
+[node name="Anim" type="AnimatedSprite2D" parent="CreatureSort/CreatureVisual"]
+sprite_frames = ExtResource("2_t1lgp")
+animation = &"walk_up"
+frame_progress = 0.247772
+
+[node name="Movement" type="Node" parent="."]
+script = ExtResource("3_80j2b")
+
+[node name="Animation" type="Node" parent="."]
+script = ExtResource("4_cph4l")
+
+[node name="AI" type="Node" parent="."]
