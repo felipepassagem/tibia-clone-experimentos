@@ -1,7 +1,7 @@
 class_name PlayerAnimation
 extends Node
 
-var anim: AnimatedSprite2D
+var anim: ProceduralPlayerVisual
 var facing_direction: Vector2 = Vector2.DOWN
 
 
@@ -26,7 +26,7 @@ func setup(player_visual: Node2D) -> void:
 		push_warning("[PLAYER ANIMATION] PlayerVisual inválido.")
 		return
 
-	anim = player_visual.get_node_or_null("Anim") as AnimatedSprite2D
+	anim = player_visual.get_node_or_null("Anim") as ProceduralPlayerVisual
 
 	if anim == null:
 		push_warning("[PLAYER ANIMATION] Anim não encontrado.")
@@ -40,6 +40,8 @@ func set_facing(direction: Vector2) -> void:
 		return
 
 	facing_direction = _to_cardinal(direction)
+	if anim != null:
+		anim.facing = facing_direction
 
 
 func rotate_in_place(direction: Vector2) -> void:
@@ -62,45 +64,14 @@ func get_facing_vector() -> Vector2:
 
 func play_walk(direction: Vector2 = facing_direction) -> void:
 	set_facing(direction)
-	_play_animation("walk")
+	if anim != null:
+		anim.walking = true
 
 
 func play_idle(direction: Vector2 = facing_direction) -> void:
 	set_facing(direction)
-	_play_animation("idle")
-
-
-func _play_animation(prefix: String) -> void:
-	if anim == null:
-		return
-
-	var animation_name := _get_animation_name(prefix, facing_direction)
-
-	if animation_name.is_empty():
-		return
-
-	if not anim.sprite_frames.has_animation(animation_name):
-		push_warning("[PLAYER ANIMATION] Animação '%s' não existe." % animation_name)
-		return
-
-	if anim.animation != animation_name:
-		anim.play(animation_name)
-
-
-func _get_animation_name(prefix: String, direction: Vector2) -> String:
-	if direction == Vector2.DOWN:
-		return prefix + "_down"
-
-	if direction == Vector2.UP:
-		return prefix + "_up"
-
-	if direction == Vector2.LEFT:
-		return prefix + "_left"
-
-	if direction == Vector2.RIGHT:
-		return prefix + "_right"
-
-	return ""
+	if anim != null:
+		anim.walking = false
 
 
 func _to_cardinal(direction: Vector2) -> Vector2:
