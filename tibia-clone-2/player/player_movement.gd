@@ -23,6 +23,11 @@ func tick_physics(delta: float) -> void:
 	if player == null:
 		return
 
+	if player.appearance_open:
+		if player.is_moving:
+			_move_towards_target(delta)
+		return
+
 	if Input.is_action_pressed("ui_shift"):
 		player.velocity = Vector2.ZERO
 		player.move_and_slide()

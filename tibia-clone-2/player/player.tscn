@@ -37,6 +37,7 @@ script = ExtResource("3_boad6")
 
 [node name="Anim" type="Node2D" parent="PlayerVisual"]
 position = Vector2(20, 27)
+scale = Vector2(1.6, 1.6)
 script = ExtResource("7_procedural")
 
 [node name="OcclusionCast" type="ShapeCast2D" parent="."]

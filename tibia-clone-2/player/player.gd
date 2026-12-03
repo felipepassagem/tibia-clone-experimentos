@@ -7,12 +7,14 @@ extends CharacterBody2D
 @onready var player_animation: PlayerAnimation = get_node_or_null("PlayerAnimation") as PlayerAnimation
 @onready var floor_manager: FloorManager = get_node_or_null("../../FloorManager") as FloorManager
 
+const AppearanceMenu = preload("res://ui/appearance_menu.gd")
 const TILE_SIZE := 32
 const DIAG_FACTOR := 0.5
 
 @export var tiles_per_second := 6.0
 @export var speed_mult := 1.0
 
+var appearance_open := false
 var is_moving := false
 var target_position := Vector2.ZERO
 var inventory: Inventory
@@ -34,6 +36,8 @@ var ground_layer: TileMapLayer:
 
 func _ready() -> void:
 	inventory = Inventory.new()
+	if get_viewport() == get_tree().root:
+		install_appearance_menu(self)
 
 	if floor_manager == null:
 		push_warning("[PLAYER] FloorManager não encontrado.")
@@ -79,7 +83,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	if is_moving:
+	if is_moving or appearance_open:
 		return
 
 	if Input.is_action_pressed("ui_shift"):
@@ -93,7 +97,17 @@ func _process(_delta: float) -> void:
 			rotate_in_place(Vector2.RIGHT)
 
 
+func install_appearance_menu(host: Node) -> void:
+	var menu := AppearanceMenu.new()
+	menu.name = "AppearanceMenu"
+	menu.target = player_animation.anim
+	menu.editing_changed.connect(func(editing: bool) -> void: appearance_open = editing)
+	host.add_child(menu)
+
+
 func _input(event: InputEvent) -> void:
+	if appearance_open:
+		return
 	if event is InputEventKey and event.pressed:
 		match event.keycode:
 			KEY_PAGEUP:

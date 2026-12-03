@@ -73,6 +73,7 @@ func _ready() -> void:
 	)
 	
 	inventory_panel.set_inventory(player.inventory)
+	player.install_appearance_menu(self)
 	context_menu.id_pressed.connect(
 	_on_context_menu_id_pressed
 	)
@@ -126,6 +127,8 @@ func show_inventory_item_context_menu(
 # ============================================================
 
 func _input(event: InputEvent) -> void:
+	if player.appearance_open:
+		return
 	# Por enquanto só precisamos encaminhar eventos do mouse.
 	if not event is InputEventMouse:
 		return
