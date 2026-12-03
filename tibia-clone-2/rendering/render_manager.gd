@@ -15,7 +15,11 @@ func _ready() -> void:
 func _setup_rendering() -> void:
 	create_all_floor_renderables()
 
-	var floor_node: CanvasItem = floor_manager.get_floor_by_logical(player.current_floor)
+	if player == null or player.floor_controller == null:
+		push_warning("[RENDER] Player ou FloorController inválido.")
+		return
+
+	var floor_node: CanvasItem = floor_manager.get_floor_by_logical(player.floor_controller.current_floor)
 
 	if floor_node == null:
 		push_warning("[RENDER] Floor atual do Player não encontrado.")
@@ -29,6 +33,7 @@ func _setup_rendering() -> void:
 
 	if not attach_player_visual(player_visual, floor_node):
 		push_warning("[RENDER] Falha ao anexar PlayerVisual.")
+	attach_all_creatures()
 
 
 func _on_player_floor_changed(changed_player: CharacterBody2D, floor_node: CanvasItem) -> void:
@@ -137,4 +142,47 @@ func attach_player_visual(player_visual: Node2D, floor_node: Node) -> bool:
 		player_visual.reparent(player_sort, true)
 
 	player_sort.set_visual(player_visual)
+	return true
+	
+func attach_all_creatures() -> void:
+	var entities := get_node_or_null("../Entities")
+
+	if entities == null:
+		return
+
+	for child in entities.get_children():
+		if child is Creature:
+			attach_creature(child)
+
+
+func attach_creature(creature: Creature) -> bool:
+	if creature == null:
+		return false
+
+	var floor_node: CanvasItem = floor_manager.get_floor_by_logical(creature.current_floor)
+
+	if floor_node == null:
+		push_warning("[RENDER] Floor da Creature não encontrado.")
+		return false
+
+	var renderables := floor_node.get_node_or_null("Renderables") as Node2D
+	var ground_layer := floor_node.get_node_or_null("GroundBase") as TileMapLayer
+
+	if renderables == null or ground_layer == null:
+		push_warning("[RENDER] Renderables/GroundBase inválidos para Creature.")
+		return false
+
+	var creature_sort: CreatureSort = creature.creature_sort
+
+	if creature_sort == null:
+		push_warning("[RENDER] CreatureSort não encontrado.")
+		return false
+
+	if creature_sort.get_parent() != renderables:
+		creature_sort.reparent(renderables, true)
+
+	creature_sort.set_creature(creature)
+	creature_sort.set_ground_layer(ground_layer)
+	creature_sort.set_visual(creature.creature_visual)
+
 	return true

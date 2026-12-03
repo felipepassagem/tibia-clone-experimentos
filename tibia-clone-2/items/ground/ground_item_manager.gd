@@ -158,10 +158,10 @@ func remove_item(cell: Vector2i) -> ItemInstance:
 # ============================================================
 
 func _ready() -> void:
-	call_deferred("_test_place_item")
+	call_deferred("_test_place_items")
 
-
-func _test_place_item() -> void:
+#
+func _test_place_items() -> void:
 	var world: Node = get_parent()
 
 	var floor_manager := world.get_node_or_null(
@@ -196,20 +196,69 @@ func _test_place_item() -> void:
 		)
 		return
 
-
-	# --------------------------------------------------------
-	# Cria Iron Sword temporariamente para os testes
-	# --------------------------------------------------------
-
 	var sword_data: ItemData = preload(
 		"res://items/data/definitions/iron_sword.tres"
 	)
 
-	var sword := ItemInstance.new(sword_data)
-
-	place_item(
-		sword,
-		Vector2i(18, 8),
-		ground,
-		renderables
+	var shield_data: ItemData = preload(
+		"res://items/data/definitions/iron_shield.tres"
 	)
+
+	var greatsword_data: ItemData = preload(
+		"res://items/data/definitions/iron_greatsword.tres"
+	)
+
+	var test_items := [
+		{
+			"data": sword_data,
+			"cell": Vector2i(19, 8)
+		},
+		{
+			"data": sword_data,
+			"cell": Vector2i(18, 10)
+		},
+		{
+			"data": shield_data,
+			"cell": Vector2i(18, 9)
+		},
+		{
+			"data": greatsword_data,
+			"cell": Vector2i(18, 8)
+		},
+		{
+			"data": greatsword_data,
+			"cell": Vector2i(18, 11)
+		},
+		{
+			"data": greatsword_data,
+			"cell": Vector2i(18, 12)
+		},
+		{
+			"data": greatsword_data,
+			"cell": Vector2i(18, 13)
+		},
+				{
+			"data": greatsword_data,
+			"cell": Vector2i(18, 14)
+		},
+				{
+			"data": greatsword_data,
+			"cell": Vector2i(18, 15)
+		},
+				{
+			"data": greatsword_data,
+			"cell": Vector2i(18, 16)
+		},
+	]
+
+	for test_item in test_items:
+		var data: ItemData = test_item["data"]
+		var cell: Vector2i = test_item["cell"]
+		var item := ItemInstance.new(data)
+
+		place_item(
+			item,
+			cell,
+			ground,
+			renderables
+		)

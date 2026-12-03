@@ -1,9 +1,10 @@
-[gd_scene load_steps=7 format=3 uid="uid://cn44sjq14aa34"]
+[gd_scene load_steps=8 format=3 uid="uid://cn44sjq14aa34"]
 
 [ext_resource type="Script" uid="uid://dkmc4xmxajai4" path="res://ui/game_area_resize.gd" id="1_5phrw"]
 [ext_resource type="PackedScene" uid="uid://bojh2wgayao5r" path="res://world/world.tscn" id="1_aowqk"]
 [ext_resource type="Script" uid="uid://ce6hul44ns30o" path="res://ui/game_interface.gd" id="1_imm6w"]
 [ext_resource type="Script" uid="uid://n5ptbr4c380m" path="res://items/inventory/ui/inventory_panel.gd" id="3_u6eqf"]
+[ext_resource type="PackedScene" uid="uid://d1e1keuc2cqfx" path="res://ui/equipment_panel/equipment_panel.tscn" id="4_q1pl3"]
 [ext_resource type="Script" uid="uid://cyduxreybogke" path="res://ui/messages/game_message_manager.gd" id="5_p7m1x"]
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_5phrw"]
@@ -108,12 +109,20 @@ vertical_alignment = 1
 [node name="RightSidebar" type="PanelContainer" parent="MainLayout/TopArea"]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="InventoryPanel" type="PanelContainer" parent="MainLayout/TopArea/RightSidebar"]
+[node name="SidebarContent" type="VBoxContainer" parent="MainLayout/TopArea/RightSidebar"]
+layout_mode = 2
+
+[node name="EquipmentPanel" parent="MainLayout/TopArea/RightSidebar/SidebarContent" instance=ExtResource("4_q1pl3")]
+custom_minimum_size = Vector2(200, 300)
+layout_mode = 2
+
+[node name="InventoryPanel" type="PanelContainer" parent="MainLayout/TopArea/RightSidebar/SidebarContent"]
 layout_mode = 2
 script = ExtResource("3_u6eqf")
 
-[node name="InventoryGrid" type="GridContainer" parent="MainLayout/TopArea/RightSidebar/InventoryPanel"]
+[node name="InventoryGrid" type="GridContainer" parent="MainLayout/TopArea/RightSidebar/SidebarContent/InventoryPanel"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -132,8 +141,6 @@ layout_mode = 2
 color = Color(0.0901961, 1, 0.0666667, 1)
 
 [node name="ContextMenu" type="PopupMenu" parent="."]
-visible = true
-unfocusable = true
 
 [node name="GameMessageManager" type="Node" parent="."]
 script = ExtResource("5_p7m1x")

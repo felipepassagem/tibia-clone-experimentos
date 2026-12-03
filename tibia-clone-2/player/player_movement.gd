@@ -13,23 +13,18 @@ func _ready() -> void:
 		player = get_parent() as CharacterBody2D
 
 	if player == null:
-		player = get_tree().current_scene.find_child("Player", true, false) as CharacterBody2D
-
-	if player == null:
-		print("[MOVEMENT] ERRO: Player não encontrado.")
+		push_warning("[MOVEMENT] Player não encontrado.")
 
 
 func tick_physics(delta: float) -> void:
 	if player == null:
 		return
 
-	if Input.is_action_pressed("ui_shift"):
-		player.velocity = Vector2.ZERO
-		player.move_and_slide()
+	if player.action_state == player.ActionState.WALKING:
+		_move_towards_target(delta)
 		return
 
-	if player.is_moving:
-		_move_towards_target(delta)
+	if Input.is_action_pressed("ui_shift"):
 		return
 
 	var dir := _get_input_direction_8()
@@ -46,6 +41,9 @@ func _get_input_direction_8() -> Vector2:
 
 func _start_step(dir: Vector2) -> void:
 	if player.floor_controller == null:
+		return
+
+	if not player.can_start_action():
 		return
 
 	var ground_layer: TileMapLayer = player.floor_controller.ground_layer
@@ -68,39 +66,27 @@ func _start_step(dir: Vector2) -> void:
 		return
 
 	player.target_position = target_pos
+	player.action_state = player.ActionState.WALKING
 
 	var face_dir := _dir8_to_cardinal(dir)
 
-	if player.has_method("set_facing"):
-		player.set_facing(face_dir)
-
-	if player.has_method("_anim_play_walk"):
-		player._anim_play_walk(face_dir)
-
-	player.is_moving = true
+	if player.player_animation != null:
+		player.player_animation.play_walk(face_dir)
 
 
 func _move_towards_target(delta: float) -> void:
 	var to_target: Vector2 = player.target_position - player.global_position
 	var is_diagonal := to_target.x != 0.0 and to_target.y != 0.0
-	var step_px: float
-
-	if player.has_method("get_pixels_per_second"):
-		step_px = player.get_pixels_per_second(is_diagonal) * delta
-	else:
-		var tps: float = player.tiles_per_second * player.speed_mult
-		var base: float = float(player.TILE_SIZE) * tps
-		step_px = base * (player.DIAG_FACTOR if is_diagonal else 1.0) * delta
+	var step_px: float = player.get_pixels_per_second(is_diagonal) * delta
 
 	if to_target.length() <= step_px:
 		player.global_position = player.target_position
-		player.is_moving = false
+		player.action_state = player.ActionState.IDLE
 
-		if player.has_method("on_step_finished"):
-			player.on_step_finished()
+		player.on_step_finished()
 
-		if player.has_method("_anim_play_idle"):
-			player._anim_play_idle(_get_current_facing_direction())
+		if player.player_animation != null:
+			player.player_animation.play_idle(_get_current_facing_direction())
 
 		return
 
@@ -124,7 +110,7 @@ func _dir8_to_cardinal(dir: Vector2) -> Vector2:
 
 
 func _get_current_facing_direction() -> Vector2:
-	if player != null and player.has_method("get_facing_direction"):
-		return Vector2(player.get_facing_direction())
+	if player == null or player.player_animation == null:
+		return Vector2.DOWN
 
-	return Vector2.DOWN
+	return Vector2(player.player_animation.get_facing_direction())

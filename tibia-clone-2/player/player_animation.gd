@@ -23,7 +23,6 @@ func _ready() -> void:
 
 func setup(player_visual: Node2D) -> void:
 	if player_visual == null:
-		push_warning("[PLAYER ANIMATION] PlayerVisual inválido.")
 		return
 
 	anim = player_visual.get_node_or_null("Anim") as AnimatedSprite2D
@@ -56,10 +55,6 @@ func get_facing_direction() -> Vector2i:
 	return Vector2i(facing_direction)
 
 
-func get_facing_vector() -> Vector2:
-	return facing_direction
-
-
 func play_walk(direction: Vector2 = facing_direction) -> void:
 	set_facing(direction)
 	_play_animation("walk")
@@ -90,13 +85,10 @@ func _play_animation(prefix: String) -> void:
 func _get_animation_name(prefix: String, direction: Vector2) -> String:
 	if direction == Vector2.DOWN:
 		return prefix + "_down"
-
 	if direction == Vector2.UP:
 		return prefix + "_up"
-
 	if direction == Vector2.LEFT:
 		return prefix + "_left"
-
 	if direction == Vector2.RIGHT:
 		return prefix + "_right"
 

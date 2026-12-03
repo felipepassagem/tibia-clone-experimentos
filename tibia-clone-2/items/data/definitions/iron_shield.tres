@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3 uid="uid://2v7n1pe8tfb1"]
+
+[ext_resource type="Script" uid="uid://daj27scbbk8x" path="res://items/data/item_data.gd" id="1_ch4o4"]
+[ext_resource type="Texture2D" uid="uid://clccv2m6osp7a" path="res://assets/equipments/otps_equipment_01_transparent.png" id="2_v0co0"]
+
+[resource]
+script = ExtResource("1_ch4o4")
+id = 2001
+key = &"iron_shield"
+display_name = "Irons Shield"
+look_description = ""
+texture = ExtResource("2_v0co0")
+texture_region = Rect2i(0, 800, 32, 32)
+weight = 40.0
+stackable = false
+max_stack = 1
+equippable = true
+equipment_slot = 7
+two_handed = false

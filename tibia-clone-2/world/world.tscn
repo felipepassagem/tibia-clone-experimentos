@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=4 uid="uid://bojh2wgayao5r"]
+[gd_scene load_steps=36 format=4 uid="uid://bojh2wgayao5r"]
 
 [ext_resource type="Script" uid="uid://ci762ip7gql5o" path="res://world/floors/floors.gd" id="1_aqk2v"]
 [ext_resource type="Texture2D" uid="uid://slh1bhjiyn54" path="res://assets/tiles_png/otsp_tiles_02_semfundo.png" id="1_f3sb7"]
@@ -6,13 +6,14 @@
 [ext_resource type="Texture2D" uid="uid://bpwvuugn7i472" path="res://assets/doors/otps_doors_01_transparent.png" id="4_b2suy"]
 [ext_resource type="Texture2D" uid="uid://0vm7c7s4fqnl" path="res://assets/walls/otsp_walls_02.png" id="4_dwbse"]
 [ext_resource type="Script" uid="uid://cia3y8hral8a8" path="res://player/player_sort.gd" id="5_2u3nc"]
+[ext_resource type="PackedScene" uid="uid://bqj5l4xrsbt6u" path="res://creatures/creature/creature.tscn" id="8_b2suy"]
 [ext_resource type="Script" uid="uid://bbr8ihd1juj4t" path="res://world/floors/floor_manager.gd" id="8_gbfbk"]
-[ext_resource type="PackedScene" uid="uid://dhgwxr84jwyda" path="res://world/stairs/stair_teleport.tscn" id="10_2o6r5"]
+[ext_resource type="Resource" uid="uid://1xp67dc4ddr" path="res://creatures/data/definitions/bug.tres" id="9_h8lre"]
 [ext_resource type="Script" uid="uid://c6xgrf0ld3gst" path="res://scripts/fov_controller.gd" id="10_dqqhb"]
-[ext_resource type="Script" uid="uid://nebwiu65qrga" path="res://world/stairs/stair_spawner.gd" id="11_70uel"]
 [ext_resource type="Script" uid="uid://5qgwtgr2xwej" path="res://world/spaw/spaw_point.gd" id="11_ic0uy"]
 [ext_resource type="PackedScene" uid="uid://bq1xqqbkpauor" path="res://player/player.tscn" id="12_m0cxt"]
 [ext_resource type="Script" uid="uid://cix8ngd4hbwj1" path="res://rendering/render_manager.gd" id="14_70uel"]
+[ext_resource type="PackedScene" uid="uid://bk67whssk4atx" path="res://creatures/creature/creature_spawner.tscn" id="14_h8lre"]
 [ext_resource type="Script" uid="uid://bhn2y6bybegt5" path="res://items/ground/ground_item_manager.gd" id="17_udxuc"]
 [ext_resource type="Script" uid="uid://cxrxr2sj55mmq" path="res://interaction/interaction_controller.gd" id="17_ysn08"]
 
@@ -8660,7 +8661,9 @@ texture_region_size = Vector2i(64, 64)
 0:13/0/y_sort_origin = -16
 0:13/0/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)
 1:13/0 = 0
+1:13/0/texture_origin = Vector2i(16, 16)
 2:13/0 = 0
+2:13/0/texture_origin = Vector2i(16, 16)
 3:13/0 = 0
 3:13/0/texture_origin = Vector2i(16, 16)
 3:13/0/y_sort_origin = -16
@@ -8861,7 +8864,7 @@ y_sort_enabled = true
 
 [node name="Structures" type="TileMapLayer" parent="Floors/Floor00/Renderables" groups=["occlusion_layer"]]
 y_sort_enabled = true
-tile_map_data = PackedByteArray("AAANAAwAAQAAAA0AAAANAA0AAQAAAA0AAAANAA4AAQADAA0AAAAKAA4AAQABAAEAAAAQAAcAAQAAAA0AAAAQAAYAAQAAAA0AAAAQAAUAAQAAAA0AAAAQAAQAAQAAAA0AAAAWAAcAAQAAAA0AAAAWAAYAAQAAAA0AAAAWAAUAAQAAAA0AAAAWAAQAAQAAAA0AAAA=")
+tile_map_data = PackedByteArray("AAANAAwAAQAAAA0AAAANAA0AAQAAAA0AAAANAA4AAQADAA0AAAAKAA4AAQABAAEAAAAQAAcAAQAAAA0AAAAQAAYAAQAAAA0AAAAQAAUAAQAAAA0AAAAQAAQAAQAAAA0AAAAWAAcAAQAAAA0AAAAWAAYAAQAAAA0AAAAWAAUAAQAAAA0AAAAWAAQAAQAAAA0AAAAWAAMAAQABAA0AAAAVAAMAAQABAA0AAAATAAMAAQABAA0AAAASAAMAAQABAA0AAAARAAMAAQABAA0AAAAQAAMAAQACAA0AAAA=")
 tile_set = SubResource("TileSet_dqqhb")
 
 [node name="PlayerSort" type="Node2D" parent="Floors/Floor00/Renderables"]
@@ -8869,16 +8872,6 @@ script = ExtResource("5_2u3nc")
 
 [node name="Entities" type="Node2D" parent="."]
 z_index = 2
-
-[node name="Stairs" type="Node2D" parent="Entities"]
-visible = false
-
-[node name="StairTeleport" parent="Entities/Stairs" instance=ExtResource("10_2o6r5")]
-
-[node name="StairSpawner" type="Node2D" parent="Entities"]
-visible = false
-script = ExtResource("11_70uel")
-stair_scene = ExtResource("10_2o6r5")
 
 [node name="Player" parent="Entities" instance=ExtResource("12_m0cxt")]
 position = Vector2(520, 320)
@@ -8891,8 +8884,6 @@ script = ExtResource("10_dqqhb")
 
 [node name="SpawPoint" type="Node2D" parent="."]
 script = ExtResource("11_ic0uy")
-player_path = NodePath("../Entities/Player")
-floor_manager_path = NodePath("../FloorManager")
 
 [node name="RenderManager" type="Node" parent="."]
 script = ExtResource("14_70uel")
@@ -8902,3 +8893,11 @@ script = ExtResource("17_udxuc")
 
 [node name="InteractionController" type="Node" parent="."]
 script = ExtResource("17_ysn08")
+
+[node name="CreateureSpawns" type="Node" parent="."]
+
+[node name="FloorB01" type="Node" parent="CreateureSpawns"]
+
+[node name="Bug01" parent="CreateureSpawns/FloorB01" instance=ExtResource("14_h8lre")]
+creature_scene = ExtResource("8_b2suy")
+creature_data = ExtResource("9_h8lre")

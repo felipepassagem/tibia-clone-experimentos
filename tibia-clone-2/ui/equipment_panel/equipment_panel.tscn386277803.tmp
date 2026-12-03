@@ -1,0 +1,127 @@
+[gd_scene load_steps=3 format=3 uid="uid://d1e1keuc2cqfx"]
+
+[ext_resource type="PackedScene" uid="uid://3pn28c3pkkr3" path="res://ui/equipment_slot/equipment_slot.tscn" id="1_hy7te"]
+[ext_resource type="Script" uid="uid://dipk7anpkehv7" path="res://ui/equipment_panel/equipment_panel.gd" id="1_ob30c"]
+
+[node name="EquipmentPanel" type="Panel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ob30c")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="EquipmentTitle" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="EquipmentGrid" type="GridContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+columns = 4
+
+[node name="Spacer1" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="HelmetSlot" parent="MarginContainer/VBoxContainer/EquipmentGrid" instance=ExtResource("1_hy7te")]
+layout_mode = 2
+
+[node name="Spacer2" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="Spacer3" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="ArmorSlot" parent="MarginContainer/VBoxContainer/EquipmentGrid" instance=ExtResource("1_hy7te")]
+layout_mode = 2
+slot_type = 1
+
+[node name="Spacer4" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="Spacer5" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="MainHandSlot" parent="MarginContainer/VBoxContainer/EquipmentGrid" instance=ExtResource("1_hy7te")]
+layout_mode = 2
+slot_type = 5
+
+[node name="GlovesSlot" parent="MarginContainer/VBoxContainer/EquipmentGrid" instance=ExtResource("1_hy7te")]
+layout_mode = 2
+slot_type = 2
+
+[node name="Spacer6" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="Spacer7" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="OffHandSlot" parent="MarginContainer/VBoxContainer/EquipmentGrid" instance=ExtResource("1_hy7te")]
+layout_mode = 2
+slot_type = 6
+
+[node name="BootsSlot" parent="MarginContainer/VBoxContainer/EquipmentGrid" instance=ExtResource("1_hy7te")]
+layout_mode = 2
+slot_type = 3
+
+[node name="Spacer8" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="Spacer9" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="WalletPanel" type="Panel" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+layout_mode = 2
+
+[node name="TrinketSlot" parent="MarginContainer/VBoxContainer/EquipmentGrid" instance=ExtResource("1_hy7te")]
+layout_mode = 2
+slot_type = 4
+
+[node name="Spacer11" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="Spacer12" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="Spacer13" type="Control" parent="MarginContainer/VBoxContainer/EquipmentGrid"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+
+[node name="PotionRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="PotionSlot1" parent="MarginContainer/VBoxContainer/PotionRow" instance=ExtResource("1_hy7te")]
+layout_mode = 2
+slot_type = 7
+
+[node name="PotionSlot2" parent="MarginContainer/VBoxContainer/PotionRow" instance=ExtResource("1_hy7te")]
+layout_mode = 2
+slot_type = 7
+
+[node name="PotionSlot3" parent="MarginContainer/VBoxContainer/PotionRow" instance=ExtResource("1_hy7te")]
+layout_mode = 2
+slot_type = 7
+
+[node name="PotionSlot4" parent="MarginContainer/VBoxContainer/PotionRow" instance=ExtResource("1_hy7te")]
+layout_mode = 2
+slot_type = 7

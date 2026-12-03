@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CreatureData" load_steps=5 format=3 uid="uid://1xp67dc4ddr"]
+
+[ext_resource type="Script" uid="uid://bpc1bslx04m7r" path="res://creatures/data/creature_attack_data.gd" id="1_qtok6"]
+[ext_resource type="Script" uid="uid://ju5eisvkcm30" path="res://creatures/data/loot_entry.gd" id="2_q5pnm"]
+[ext_resource type="Script" uid="uid://bipujcbphx7t2" path="res://creatures/data/creature_data.gd" id="3_a658r"]
+[ext_resource type="SpriteFrames" uid="uid://dskmmfv831lmc" path="res://creatures/data/animations/bug_frames.tres" id="4_q5pnm"]
+
+[resource]
+script = ExtResource("3_a658r")
+id = 1
+key = &"bug"
+display_name = "Bug"
+sprite_frames = ExtResource("4_q5pnm")
+visual_offset = Vector2(0, 0)
+max_health = 100
+attack = 10
+defense = 0
+experience = 0
+tiles_per_second = 4.0
+can_move_diagonal = true
+hostile = true
+aggro_range = 5
+chase_range = 8
+return_range = 12
+global_attack_cooldown = 0.8
+attack_delay_min = 0.15
+attack_delay_max = 0.45
+attacks = Array[ExtResource("1_qtok6")]([])
+loot_table = Array[ExtResource("2_q5pnm")]([])
+metadata/_custom_type_script = "uid://bipujcbphx7t2"
